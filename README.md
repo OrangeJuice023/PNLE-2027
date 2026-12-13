@@ -6,21 +6,21 @@ flashcards, timed mock exams with rationales and weakness analytics, plus a
 contributor vault for group notes. Progress persists in the browser via
 `localStorage`.
 
-## Run it
+## Run it locally
 
 ```sh
-npm start
+node dev-server/server.js
 ```
 
 Then open **http://localhost:8090/** in a browser.
-(Any free port works via `PORT=8080 npm start`.)
+(Any free port works via `PORT=8080 node dev-server/server.js`.)
 
 ## Deploy (Vercel)
 
 This is a zero-build static site: import the repo in Vercel with no build
-command and no output directory. `dev-server/server.js` / `npm start` are only
-for local runs (kept out of the repo root so Vercel deploys static files);
-Vercel serves the static files directly.
+command and no output directory. There is deliberately no `package.json` —
+its presence makes Vercel expect a Node server entrypoint instead of static
+files. `dev-server/server.js` is only for local runs.
 
 ## Content sources
 
