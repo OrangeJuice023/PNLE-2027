@@ -1,10 +1,10 @@
-// Project-owned static server for the Nursing License Reviewer app.
+// Project-owned static server for local runs only (Vercel serves the static files directly).
 // Run with: npm start   (then open the printed URL in a browser)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = __dirname;
+const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.PORT) || 8090;
 
 const MIME = {

@@ -18,8 +18,9 @@ Then open **http://localhost:8090/** in a browser.
 ## Deploy (Vercel)
 
 This is a zero-build static site: import the repo in Vercel with no build
-command and no output directory. `server.js` / `npm start` are only for local
-runs; Vercel serves the static files directly.
+command and no output directory. `dev-server/server.js` / `npm start` are only
+for local runs (kept out of the repo root so Vercel deploys static files);
+Vercel serves the static files directly.
 
 ## Content sources
 
@@ -39,4 +40,4 @@ Board Intel panel (`js/data-intel.js`).
 - `js/data-questions.js` – PNLE-modeled mock exam bank with rationales
 - `js/viz3d.js` – Three.js 3D lab (procedural anatomy + chemistry models)
 - `js/app.js` – dashboard, reader, flashcards, exams, analytics, vault
-- `server.js` – project-owned static server (the `npm start` runner)
+- `dev-server/server.js` – project-owned static server for local runs (the `npm start` runner)
