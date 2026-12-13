@@ -1,3 +1,6 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "echo 'static site: no dependencies to install'",
+  "buildCommand": "echo 'static site: nothing to build'",
+  "outputDirectory": "."
 }
