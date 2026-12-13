@@ -45,6 +45,7 @@
 
   // ---------- Router ----------
   const TAB_META = {
+    landing: ['Welcome', 'Your PNLE boards companion.'],
     dashboard: ['Dashboard', 'NP1–NP5 coverage at a glance.'],
     reviewers: ['Reviewers', 'Scientific terms kept exact, with plain-English mates.'],
     viz: ['3D Lab', 'Rotate, zoom, and click anatomical and chemistry models.'],
@@ -573,7 +574,7 @@
     $('vaultList').innerHTML = items.length ? items.map((v) =>
       '<div class="vault-item"><header><h4>' + esc(v.title) + '</h4><span class="badge ' + badgeClass(v.status) + '">' + esc(v.status) + '</span></header>' +
       '<div class="meta">by ' + esc(v.by || 'Anonymous') + ' · ' + esc(v.np) + (v.topic ? ' · ' + esc(v.topic) : '') + ' · ' + esc(fmtDate(v.createdAt)) +
-      (v.fileName ? ' · 📎 ' + esc(v.fileName) : '') + '</div>' +
+      (v.fileName ? ' · Attached: ' + esc(v.fileName) : '') + '</div>' +
       '<div class="actions"><button class="ghost-btn" data-act="preview" data-id="' + esc(v.id) + '">Preview</button>' +
       '<button class="ghost-btn" data-act="status" data-id="' + esc(v.id) + '">Advance status</button>' +
       '<button class="ghost-btn danger" data-act="del" data-id="' + esc(v.id) + '">Delete</button></div></div>').join('')
@@ -679,6 +680,58 @@
   $('vizLabelsToggle').addEventListener('change', (e) => { if (window.NLR_VIZ) window.NLR_VIZ.showLabels(e.target.checked); });
   $('vizSpinToggle').addEventListener('change', (e) => { if (window.NLR_VIZ) window.NLR_VIZ.spin(e.target.checked); });
 
+  // ---------- Landing: 8-beat ECG + entry ----------
+  function buildEcg() {
+    try {
+      const svg = document.getElementById('ecg');
+      if (!svg || !document.createElementNS) return;
+      let d = 'M -12 110 L 8 110';
+      for (let i = 0; i < 8; i++) {
+        const x = i * 100;
+        d += ' L ' + (x + 15) + ' 110' +
+          ' Q ' + (x + 21) + ' 94 ' + (x + 27) + ' 110' +
+          ' L ' + (x + 44) + ' 110' +
+          ' L ' + (x + 49) + ' 120' +
+          ' L ' + (x + 57) + ' 58' +
+          ' L ' + (x + 65) + ' 126' +
+          ' L ' + (x + 72) + ' 110' +
+          ' Q ' + (x + 81) + ' 88 ' + (x + 92) + ' 110';
+      }
+      d += ' L 812 110';
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      if (!p || !p.setAttribute) return;
+      p.setAttribute('d', d);
+      if (svg.appendChild) svg.appendChild(p);
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && p.getTotalLength && p.style) {
+        const len = Math.ceil(p.getTotalLength());
+        p.style.strokeDasharray = String(len);
+        if (p.style.setProperty) p.style.setProperty('--ecg-len', String(len));
+      }
+    } catch (e) { /* static trace stays visible */ }
+  }
+  function renderLandingCounts() {
+    $('landStatTopics').textContent = String(TOPICS.length);
+    $('landStatCards').textContent = String(CARDS.length);
+    $('landStatQs').textContent = String(QUESTIONS.length);
+    $('landStatModels').textContent = String(window.NLR_VIZ ? window.NLR_VIZ.models().length : 8);
+  }
+  $('enterHub').addEventListener('click', () => showTab('dashboard'));
+  $('landingGrid').addEventListener('click', (e) => {
+    const c = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
+    if (c) showTab(c.dataset.goto);
+  });
+  $('landingGrid').addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.goto) {
+      e.preventDefault();
+      showTab(e.target.dataset.goto);
+    }
+  });
+  $('brandHome').addEventListener('click', () => showTab('landing'));
+  $('brandHome').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showTab('landing'); }
+  });
+
   // ---------- Wipe + boot ----------
   $('wipeBtn').addEventListener('click', () => {
     if (!window.confirm('Erase ALL saved progress, exams, vault, and requests on this device?')) return;
@@ -698,13 +751,16 @@
     renderVault();
     renderModelList();
     window.addEventListener('viz-ready', renderModelList);
+    buildEcg();
+    renderLandingCounts();
     const h = window.location.hash || '';
     const m = h.match(/^#\/reviewers\/(\w+)/);
     if (m && topicById(m[1])) showTab('reviewers', m[1]);
     else if (h.indexOf('#/') === 0) {
       const tab = h.slice(2).split('/')[0];
       if (TAB_META[tab]) showTab(tab);
-    }
+      else showTab('landing');
+    } else showTab('landing');
     if (window.NLR_VIZ) window.NLR_VIZ.preload();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
