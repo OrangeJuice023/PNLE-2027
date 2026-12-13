@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nursing License Reviewer – For the Boys</title>
+  <meta name="description" content="PNLE-modeled study hub: reviewers, 3D lab, flashcards, mock exams, contributor vault.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><rect x="2" y="2" width="28" height="28" rx="7" fill="#0e7c6b"/><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text"><strong>For the Boys</strong><small>PNLE Study Hub</small></span>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn is-active" data-tab="dashboard"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg><span>Dashboard</span></button>
+      <button class="nav-btn" data-tab="reviewers"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zm3 4h8v2H8zm0 4h8v2H8z"/></svg><span>Reviewers</span></button>
+      <button class="nav-btn" data-tab="viz"><svg viewBox="0 0 24 24"><path d="M12 2l8 5v10l-8 5-8-5V7zm0 2.3L6 7.5v8l6 3.8 6-3.8v-8zM12 12l-6-4.5M12 12l6-4.5M12 12v8.5"/></svg><span>3D Lab</span></button>
+      <button class="nav-btn" data-tab="flash"><svg viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 4V6zm4 4h8v2H8zm0 3h5v2H8z"/></svg><span>Flashcards</span></button>
+      <button class="nav-btn" data-tab="exam"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zm4 5h6v2H10zm0 4h6v2H10z"/></svg><span>Mock Exam</span></button>
+      <button class="nav-btn" data-tab="vault"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4V5zm2 2v10h12V7H6zm3 2h6v2H9zm0 3h6v2H9z"/></svg><span>Vault</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-progress"><span id="sideProgressLabel">0 of 0 topics read</span><div class="meter"><i id="sideProgressBar" style="width:0%"></i></div></div>
+      <button class="ghost-btn danger" id="wipeBtn" title="Erase all saved progress on this device">Clear saved data</button>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation">☰</button>
+      <div class="topbar-title"><h1 id="tabTitle">Dashboard</h1><p id="tabTag">NP1–NP5 coverage at a glance.</p></div>
+      <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Dark / light mode">◐</button>
+    </header>
+
+    <section class="tab is-active" id="tab-dashboard">
+      <div class="stat-row" id="statRow">
+        <div class="stat"><b id="statTopics">0/0</b><span>Topics read</span></div>
+        <div class="stat"><b id="statFlash">0%</b><span>Flash accuracy</span></div>
+        <div class="stat"><b id="statMock">–</b><span>Last mock score</span></div>
+        <div class="stat"><b id="statVault">0</b><span>Vault notes</span></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <input type="search" id="dashSearch" placeholder="Search topics, e.g. shock, APGAR, DOTS…" aria-label="Search topics">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="unread">Not started</option>
+            <option value="reading">Reading</option>
+            <option value="read">Read</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </div>
+        <div class="chips" id="npFilters" role="group" aria-label="Filter by NP area"></div>
+      </div>
+      <h2 class="section-title">Progress by area</h2>
+      <div class="np-progress" id="npProgress"></div>
+      <h2 class="section-title">Table of contents</h2>
+      <div class="topic-grid" id="topicGrid"></div>
+      <h2 class="section-title">Board intel — 2025 TOS &amp; community wisdom</h2>
+      <div class="panel" id="boardIntel"></div>
+    </section>
+
+    <section class="tab" id="tab-reviewers">
+      <div class="reader-layout">
+        <aside class="reader-list panel" aria-label="Topic list">
+          <input type="search" id="readerSearch" placeholder="Find a reviewer…" aria-label="Find a reviewer">
+          <div id="readerList"></div>
+        </aside>
+        <article class="reader-main panel" id="readerMain" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-viz">
+      <div class="viz-layout">
+        <aside class="panel viz-side">
+          <input type="search" id="vizSearch" placeholder="Search models…" aria-label="Search 3D models">
+          <div id="modelList" class="model-list"></div>
+          <details class="request-box">
+            <summary>Request a new model</summary>
+            <input id="vizReqName" placeholder="Structure name, e.g. Alveolus" aria-label="Requested structure name">
+            <textarea id="vizReqNotes" rows="2" placeholder="What should it show?" aria-label="Request details"></textarea>
+            <button class="primary-btn" id="vizReqAdd">Save request</button>
+          </details>
+          <div id="vizRequests" class="viz-requests"></div>
+        </aside>
+        <div class="viz-main">
+          <div class="panel viz-view">
+            <div class="viz-toolbar">
+              <strong id="vizTitle">Heart</strong>
+              <div class="viz-toggles">
+                <label><input type="checkbox" id="vizLabelsToggle" checked> Labels</label>
+                <label><input type="checkbox" id="vizSpinToggle"> Spin</label>
+              </div>
+            </div>
+            <div class="viz-canvas-wrap" id="vizCanvasWrap">
+              <div class="viz-labels" id="vizLabels"></div>
+              <p class="viz-hint">Drag to rotate · Scroll to zoom · Click a part for notes</p>
+            </div>
+            <div class="viz-fallback" id="vizFallback" hidden>
+              3D library failed to load (it needs internet for the Three.js CDN).
+              Study notes for this model are still shown below.
+            </div>
+          </div>
+          <div class="panel" id="vizInfo"><h3>Part notes</h3><p class="muted">Click any labeled part in the viewport.</p></div>
+          <div class="panel" id="vizNotes"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-flash">
+      <div class="panel flash-setup" id="flashSetup">
+        <h2>Flashcard decks</h2>
+        <p class="muted" id="flashBankStats"></p>
+        <div class="controls">
+          <select id="deckNp" aria-label="Deck NP area"></select>
+          <select id="deckTopic" aria-label="Deck topic"></select>
+          <label class="check"><input type="checkbox" id="deckDueOnly"> Due cards only</label>
+          <button class="primary-btn" id="deckStart">Start session</button>
+        </div>
+      </div>
+      <div class="panel flash-session" id="flashSession" hidden>
+        <div class="flash-meta">
+          <span id="flashDeckName"></span>
+          <span><b id="flashProgress">0 / 0</b> · Correctly answered <b id="flashCorrect">0</b> · <b id="flashAcc">0%</b></span>
+        </div>
+        <div class="flashcard" id="flashCard" role="button" tabindex="0" aria-label="Flashcard. Activate to flip.">
+          <div class="flash-inner" id="flashInner">
+            <div class="flash-face flash-front"><span class="flash-tag" id="flashTag"></span><p id="flashFront"></p><small>Tap card to flip</small></div>
+            <div class="flash-face flash-back"><p id="flashBack"></p><button class="ghost-btn" id="flashJump">Open matching reviewer →</button></div>
+          </div>
+        </div>
+        <div class="grade-row" id="gradeRow">
+          <button data-grade="again">Again</button>
+          <button data-grade="hard">Hard</button>
+          <button data-grade="good">Good</button>
+          <button data-grade="easy">Easy</button>
+        </div>
+        <button class="ghost-btn" id="flashEnd">End session</button>
+      </div>
+      <div class="panel" id="flashSummary" hidden></div>
+    </section>
+
+    <section class="tab" id="tab-exam">
+      <div class="subtabs" role="tablist">
+        <button class="subtab is-active" data-examview="setup">Setup</button>
+        <button class="subtab" data-examview="take" id="examTakeTab" disabled>Take exam</button>
+        <button class="subtab" data-examview="result" id="examResultTab" disabled>Results</button>
+        <button class="subtab" data-examview="history">History &amp; Weakness</button>
+      </div>
+      <div class="examview is-active" id="examview-setup">
+        <div class="panel">
+          <h2>Go for Top 10 – mock setup</h2>
+          <p class="muted">PNLE-style situational sets across NP1–NP5, with full rationales. Official format: 100 items per NP, 75% average + no NP below 60% (PRC Res. No. 10, s. 2025).</p>
+          <div class="exam-grid">
+            <fieldset><legend>Mode</legend>
+              <label><input type="radio" name="examMode" value="quick" checked> Quick drill – 20 Q · 30 min</label>
+              <label><input type="radio" name="examMode" value="standard"> Standard – 50 Q · 75 min</label>
+              <label><input type="radio" name="examMode" value="full"> Full mock – 100 Q · 150 min</label>
+            </fieldset>
+            <fieldset><legend>NP coverage</legend><div id="examNpChecks"></div></fieldset>
+            <fieldset><legend>Options</legend>
+              <label><input type="checkbox" id="examTimed" checked> Timed mode (auto-submit)</label>
+              <label><input type="checkbox" id="examShuffle" checked> Shuffle questions</label>
+            </fieldset>
+          </div>
+          <p class="muted" id="examBankInfo"></p>
+          <button class="primary-btn" id="examStart">Start exam</button>
+        </div>
+      </div>
+      <div class="examview" id="examview-take">
+        <div class="exam-take-bar panel">
+          <span id="examTimer" class="timer">00:00</span>
+          <span id="examTakeMeta"></span>
+          <button class="primary-btn" id="examSubmit">Submit</button>
+        </div>
+        <div class="exam-take-layout">
+          <div class="panel exam-palette" id="examPalette"></div>
+          <div class="panel exam-q" id="examQ"></div>
+        </div>
+      </div>
+      <div class="examview" id="examview-result"><div id="examResult"></div></div>
+      <div class="examview" id="examview-history">
+        <div class="panel"><h2>Scores over time</h2><div id="scoreChart"></div></div>
+        <div class="panel"><h2>Accuracy per NP area</h2><div id="npBars"></div></div>
+        <div class="panel"><h2>Weakness map (subtopics)</h2><div id="topicWeak"></div></div>
+        <div class="panel"><h2>Exam history</h2><div id="examHistory"></div></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-vault">
+      <div class="vault-layout">
+        <div class="panel">
+          <h2>Add raw material</h2>
+          <div class="vault-form">
+            <input id="vaultTitle" placeholder="Title, e.g. Cardio trans – Dr. Reyes lecture" aria-label="Note title">
+            <div class="controls">
+              <input id="vaultBy" placeholder="Contributor name" aria-label="Contributor name">
+              <select id="vaultNp" aria-label="NP area"></select>
+            </div>
+            <input id="vaultTopic" placeholder="Topic tag, e.g. Heart failure" aria-label="Topic tag">
+            <textarea id="vaultText" rows="4" placeholder="Paste trans / notes text here (optional if uploading a file)…" aria-label="Pasted notes"></textarea>
+            <input type="file" id="vaultFile" aria-label="Upload file">
+            <small class="muted">Files under 2 MB are stored on-device for offline preview. Larger files keep title + notes only.</small>
+            <button class="primary-btn" id="vaultAdd">Save to vault</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Contributor vault</h2>
+          <div class="controls">
+            <input type="search" id="vaultSearch" placeholder="Search vault…" aria-label="Search vault">
+            <select id="vaultStatusFilter" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option>Raw</option>
+              <option>Being Edited</option>
+              <option>Added to Reviewer</option>
+            </select>
+            <select id="vaultNpFilter" aria-label="Filter by NP area"></select>
+          </div>
+          <div id="vaultList" class="vault-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="vaultModal" hidden>
+  <div class="modal-card panel">
+    <div class="modal-head"><h3 id="vaultModalTitle"></h3><button class="icon-btn" id="vaultModalClose" aria-label="Close preview">✕</button></div>
+    <div id="vaultModalBody"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/data-topics.js"></script>
+<script src="js/data-flashcards.js"></script>
+<script src="js/data-questions.js"></script>
+<script src="js/data-intel.js"></script>
+<script src="js/viz3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

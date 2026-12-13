@@ -1,0 +1,13 @@
+{
+  "name": "nursing-license-reviewer",
+  "version": "1.0.0",
+  "description": "Nursing License Reviewer – For the Boys. PNLE-modeled study hub: reviewers, 3D lab, flashcards, mock exams, contributor vault.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
